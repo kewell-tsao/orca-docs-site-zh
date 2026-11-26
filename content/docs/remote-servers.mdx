@@ -44,6 +44,13 @@ orca skills install --skill orca-cli --skill orchestration
 orca skills update --all
 ```
 
+在服务器上运行的 bot 通过服务器自己对 Orca Cloud 的登录访问 Slack、GitHub、Linear 和 webhook，而您笔记本上的登录不会带到服务器。要为服务器登录，请在它的 shell 中运行 `orca auth login`（它会打印一个链接和一个代码，可在任意浏览器中批准），或者在桌面应用里该 bot 的 **连接器** 标签页中点击按钮 —— 按钮上写着 **登录于** 以及服务器的名称：
+
+```bash
+orca auth login
+orca auth status
+```
+
 ## 推荐：桌面应用 + Tailscale
 
 您需要：

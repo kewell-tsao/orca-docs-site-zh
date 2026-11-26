@@ -104,7 +104,6 @@ title: 设置参考
 - Jira —— Cloud（邮箱 + API 令牌）或自托管 Server/Data Center（PAT 或用户名/密码）。参见 [Jira 项抽屉](/docs/review/jira)。
 - Bitbucket Cloud —— 用 **邮箱 & API 令牌**（默认）或 **访问令牌** 连接。Orca 在保存前验证凭据。`ORCA_BITBUCKET_*` 环境变量优先并隐藏连接 / 断开。已保存的凭据留在这台机器上 —— 在 [远程 Orca 服务器](/docs/remote-servers) 上改为在服务器上设置环境变量。参见 [托管评审](/docs/review/github)。
 - MiniMax —— 粘贴 MiniMax 会话 cookie（来自 `platform.minimax.io/console/usage`）以启用 MiniMax CLI 的本地使用和速率限制追踪。可选的组 ID 和使用模型字段覆盖从 cookie 中选择的默认值。
-- MCP 服务器。
 
 ## 通知
 
@@ -149,7 +148,7 @@ title: 设置参考
 - **切换工作空间看板** 默认未绑定；分配它用一个快捷键打开或关闭工作空间看板。`workspace.openBoard` 的现有绑定继续工作。
 - 关闭所有编辑器标签在 macOS 上默认为 `Cmd+Option+W`，在 Windows / Linux 上为 `Ctrl+Alt+W`。
 - **标签导航默认值（新安装）：** 下一个/上一个标签 **跨所有类型** 是 `Cmd+Shift+]` / `Cmd+Shift+[`（Linux/Windows 上 Ctrl）。相同类型的下一个/上一个是 `Cmd+Option+]` / `Cmd+Option+[`。上一个最近的标签是 `Ctrl+Tab`。现有安装将自定义覆盖保留在 `~/.orca/keybindings.json` 中。
-- **在聊天 UI 和终端之间切换** 在 macOS 上默认为 `Cmd+Shift+J`，在 Windows / Linux 上为 `Ctrl+Shift+F11`，在支持的代理标签中。在这里重新映射或移除其绑定。现有自定义快捷键保留其和弦。在 Windows / Linux 上，当 **切换工作树** 不使用时 `Ctrl+Shift+J` 也会切换，或在终端优先策略下从终端输入切换。
+- **在聊天 UI 和终端之间切换** 在 macOS 上默认为 `Cmd+Shift+J`，在 Windows / Linux 上为 `Ctrl+Shift+F11`，在支持的代理标签中。在这里重新映射或移除其绑定。现有自定义快捷键保留其和弦。在 Windows / Linux 上，当 **搜索全部** 不使用时 `Ctrl+Shift+J` 也会切换，或在终端优先策略下从终端输入切换。
 - **添加评审注释** 在 macOS 上默认为 `Cmd+Shift+A` (macOS) / `Ctrl+Shift+A` (Windows / Linux)；可重新映射。
 - **发送评审注释给代理** 默认未绑定；分配它以在不使用鼠标的情况下为活动工作树的差异注释打开发送注释菜单。
 - **删除工作空间** 在 macOS 上默认为 `Cmd+Shift+Backspace`，在 Windows / Linux 上为 `Ctrl+Shift+Backspace`。悬停您要删除的侧边栏工作空间；Orca 仍会要求确认。

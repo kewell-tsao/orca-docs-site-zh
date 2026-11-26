@@ -30,4 +30,4 @@ Orca 可以记住多个 Antigravity CLI (`agy`) 账户并在它们之间切换�
 
 - 账户属于运行 `agy` 的那台机器。在 [远程 Orca 服务器](/docs/remote-servers) 上，请在该服务器上保存和选择账户。
 - 在 Windows 上，Orca 管理 Windows `agy` 登录，或选定为账户位置的 WSL 发行版内的 `agy` 登录。每个发行版保留各自已保存的账户。管理账户前请先启动发行版；Orca 不会替你启动。
-- 在 Linux 桌面上，`agy` 将登录存储在系统密钥环（Secret Service）中。Orca 需要 `secret-tool`（来自 `libsecret-tools` 或你发行版的等价包）和一个已解锁的密钥环来切换。没有会话总线的无头主机、容器和 SSH 会话则改为使用 `agy` 的凭据文件。
+- 在 Linux 桌面上，`agy` 将登录存储在系统密钥环（Secret Service）中。Orca 需要 `secret-tool`（来自 `libsecret-tools` 或你发行版的等价包）和一个已解锁的密钥环来切换。无法访问密钥环或没有默认集合的主机（例如无头服务器）、容器和 SSH 会话则改为使用 `agy` 的凭据文件，与 `agy` 自身的行为一致。

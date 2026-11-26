@@ -15,7 +15,7 @@ Orca 可以与**任何 CLI 代理**协同工作 — 代理下拉框只是在终�
 
 ## 默认权限
 
-对于新启动，Orca 会预填每个受支持 CLI 的权限绕过标志 — Claude 使用 `--dangerously-skip-permissions`，Codex 使用 `--dangerously-bypass-approvals-and-sandbox`，Gemini / Cursor / Crush / Kimi / Muse / Rovo Dev / Hermes / GitHub Copilot / Command Code 使用 `--yolo`，ZCode 使用 `--mode yolo`，以及其他暴露类似标志的代理对应的等价标志。这些标志允许代理在不确认每个 shell 命令的情况下执行；使用前请先审视信任边界。
+对于新启动，Orca 会预填每个受支持 CLI 的权限绕过标志 — Claude 使用 `--dangerously-skip-permissions`，Codex 使用 `--dangerously-bypass-approvals-and-sandbox`，Cursor / Crush / Kimi / Muse / Rovo Dev / Hermes / GitHub Copilot / Command Code 使用 `--yolo`，ZCode 使用 `--mode yolo`，以及其他暴露类似标志的代理对应的等价标志。这些标志允许代理在不确认每个 shell 命令的情况下执行；使用前请先审视信任边界。
 
 当你想要在 **Yolo** 和 **手动** 启动之间切换所有未自定义的代理时，使用 **设置 → 代理 → 代理权限**。如果你已经覆盖了某个特定代理的启动参数或环境变量，Orca 会保持该代理不变，以免全局切换清除你的自定义命令。
 
@@ -34,7 +34,6 @@ Orca 可以与**任何 CLI 代理**协同工作 — 代理下拉框只是在终�
 | Pi                 | 自动初始化、hooks、状态                                                                                                      | [Pi](https://pi.dev)                                                                              |
 | OMP                | 自动初始化、hooks、状态                                                                                                      | [OMP](https://omp.sh)                                                                             |
 | Prime Agent        | 自动初始化、hooks、状态、会话历史                                                                                            | [Prime Intellect](https://github.com/PrimeIntellect-ai/prime-agent)                               |
-| Gemini             | 自动初始化                                                                                                                   | [Google](https://github.com/google-gemini/gemini-cli)                                             |
 | Antigravity        | [初始化](/docs/agents/antigravity)、hooks、状态、用量、[账户切换](/docs/agents/antigravity-accounts)                          | [Google](https://antigravity.google/docs/cli-overview)                                            |
 | Ante               | 自动初始化、状态                                                                                                             | [Ante](https://github.com/AntigmaLabs/ante-preview)                                               |
 | Aider              | 自动初始化                                                                                                                   | [Aider](https://aider.chat/docs/)                                                                 |

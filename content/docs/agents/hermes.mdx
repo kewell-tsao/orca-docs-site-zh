@@ -48,7 +48,7 @@ Hermes 以每个 profile 一个网关进程的方式运行对话及其工具。�
 - 网关停止后的第一次聊天启动可能需要一分钟。
 - 工具以启动网关的那个进程的环境运行，因此你添加到 Hermes 行 **环境** 中的变量只有在网关重启后才会到达工具。用 `hermes gateway stop` 停止它。
 - 关闭聊天或按停止会取消网关中的当前回合。
-- Hermes 聊天不携带 Orca 的调用者身份，因为一个网关服务该 profile 上的每个聊天。因此 Hermes 工具内部的 `orca` 命令不能以运行它的聊天身份执行。
+- 一个网关服务该 profile 上的每个聊天，因此 Orca 的 Hermes 插件会在工具启动时把该工具所属聊天的 Orca 身份交给它。于是 Hermes 工具内部的 `orca` 命令会以运行它的聊天或 bot 的身份执行：编排、`orca bot`、`orca slack` 以及 bot 的 Google 权限都能像在其他聊天中一样工作。这需要 Hermes 0.23.1 或更高版本，并开启 Orca 针对 Hermes 的代理状态 hooks。如果 Orca 更新插件时网关已经在运行，需要执行 `hermes gateway stop` 后它才会加载新插件。
 
 ## 远程主机
 

@@ -36,7 +36,7 @@ Orca 附带 **技能**，代理将其安装到自己的技能目录中。公共�
 
 1. 为此会话解析 CLI 可执行文件（`ORCA_CLI_COMMAND`、`orca-dev`、Linux 上的 `orca-ide`，否则为 `orca`）。
 2. 加载完整指南：`orca skills get <topic>`（或 `--full` 获取长指南）。
-3. 优先使用 `--json`，不要凭记忆发明标志。
+3. 运行 `skills get` 时不要加 `--json`（它会把指南打包成一行转义文本）；其他命令优先使用 `--json`，不要凭记忆发明标志。
 
 ```bash
 orca skills list
@@ -44,12 +44,11 @@ orca skills get orca-cli
 orca skills get orchestration --references
 orca skills get orchestration --reference recovery-and-cleanup
 orca skills get orchestration --full
-orca skills get orca-linear --json
 ```
 
 指南的操作门控命名条件引用。`--reference <name>` 单独打印其中之一，因此代理只为该文档付费加上内核，而非整个包；`--references` 列出名称。名称可以是裸名（`recovery-and-cleanup`）或指南编写方式（`references/recovery-and-cleanup.md`）。`--full` 仍打印内核加上每个引用。
 
-当代理需要确定性输出用于自动化时添加 `--json`。`skills show` 是 `skills get` 的别名。
+当脚本需要以结构化数据形式获取指南时添加 `--json`；代理阅读的是纯 Markdown。`skills show` 是 `skills get` 的别名。
 
 ## 保持技能最新
 
@@ -178,4 +177,4 @@ Orca 的技能 UI 扫描已安装的技能目录，包括 Claude、Codex、Agent
 
 ## MCP 服务器
 
-模型上下文协议 (MCP) 服务器向兼容的代理暴露外部工具。在 [设置 → 集成 → MCP](/docs/settings) 下注册 MCP 端点；这些工具出现在支持 MCP 的代理 CLI 内部。
+模型上下文协议 (MCP) 服务器向兼容的代理暴露外部工具。每个代理读取各自的 MCP 设置，而仓库的 `.mcp.json`（或 `.cursor/mcp.json`）会为在该仓库中工作的代理添加服务器。**设置 → 仓库 → MCP 配置** 列出仓库定义的那些服务器。

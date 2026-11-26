@@ -19,13 +19,26 @@ import { execSync } from 'node:child_process'
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, rmSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, dirname } from 'node:path'
 import { createHash } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 
-const TARGET_ROOT = new URL('..', import.meta.url).pathname.replace(/^\//, process.platform === 'win32' ? '' : '')
+const TARGET_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SNAPSHOT_DIR = join(TARGET_ROOT, '.upstream-sync')
 const SNAPSHOT_FILE = join(SNAPSHOT_DIR, 'snapshot.json')
 const DIFF_DIR = join(SNAPSHOT_DIR, '_diffs')
 const SOURCE_DIR = join(SNAPSHOT_DIR, '_sources')
 const TODO_FILE = join(SNAPSHOT_DIR, 'TRANSLATE_TODO.json')
+
+// Files that exist upstream but are maintained locally in this standalone repo.
+// Copying them over would break the standalone install (lockfile / workspace layout).
+const PROTECTED_PATHS = new Set([
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+])
+
+function isProtected(relPath) {
+  return PROTECTED_PATHS.has(relPath.replace(/\\/g, '/'))
+}
 
 function log(msg) {
   console.log(`[sync] ${msg}`)
@@ -49,6 +62,11 @@ function sha256File(path) {
   const h = createHash('sha256')
   h.update(readFileSync(path))
   return `sha256:${h.digest('hex')}`
+}
+
+// Trailing newline keeps repository JSON diffs clean.
+function writeJson(path, value) {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
 function isContentFile(relPath) {
@@ -88,7 +106,7 @@ function main() {
   if (!existsSync(SNAPSHOT_FILE)) die(`snapshot.json not found at ${SNAPSHOT_FILE}`)
 
   const snapshot = JSON.parse(readFileSync(SNAPSHOT_FILE, 'utf8'))
-  const upstreamRepo = snapshot.upstreamRepo.replace(/\\/g, '/')
+  const upstreamRepo = (process.env.ORCA_UPSTREAM_REPO || snapshot.upstreamRepo).replace(/\\/g, '/')
   const upstreamSitePath = snapshot.upstreamSitePath
   const lastCommit = snapshot.upstreamCommit
 
@@ -107,7 +125,11 @@ function main() {
   // Fetch and get latest commit
   if (!skipFetch) {
     log('Fetching upstream...')
-    run('git fetch', upstreamRepo, { optional: true }) || log('  (fetch skipped or failed, using local HEAD)')
+    const fetched = run('git fetch origin', upstreamRepo, { optional: true })
+    if (fetched === null) {
+      log('  (fetch failed — the upstream clone may be read-only or offline; using its local HEAD)')
+      log('  Run `git -C <upstreamRepo> fetch origin` manually if you need the latest commits.')
+    }
   }
   const currentCommit = run('git rev-parse HEAD', upstreamRepo)
   log(`Current upstream HEAD: ${currentCommit}`)
@@ -164,6 +186,10 @@ function main() {
   // ── Auto-copy code files and assets ──
   let codeCopied = 0, assetCopied = 0, codeDeleted = 0
   for (const item of actions.code) {
+    if (isProtected(item.path)) {
+      log(`  SKIP (locally maintained): ${item.path}`)
+      continue
+    }
     if (item.op === 'delete') {
       const targetPath = join(TARGET_ROOT, item.path)
       if (existsSync(targetPath)) { rmSync(targetPath, { recursive: true, force: true }); log(`  DELETE code: ${item.path}`); codeDeleted++ }
@@ -230,7 +256,7 @@ function main() {
     for (const item of todoItems) {
       if (!existingPaths.has(item.path)) existingTodo.items.push(item)
     }
-    writeFileSync(TODO_FILE, JSON.stringify(existingTodo, null, 2))
+    writeJson(TODO_FILE, existingTodo)
     log(`\n${todoItems.length} content files need translation. See TRANSLATE_TODO.json`)
     log(`Source files saved in .upstream-sync/_sources/`)
     log(`Diffs saved in .upstream-sync/_diffs/`)
@@ -241,7 +267,7 @@ function main() {
   snapshot.lastSyncDate = new Date().toISOString()
   snapshot.lastAutoSyncDate = new Date().toISOString()
   snapshot.pendingTranslations = todoItems.length
-  writeFileSync(SNAPSHOT_FILE, JSON.stringify(snapshot, null, 2))
+  writeJson(SNAPSHOT_FILE, snapshot)
 
   log(`\nSummary:`)
   log(`  Code files copied: ${codeCopied}, deleted: ${codeDeleted}`)
@@ -293,24 +319,24 @@ function copySourceFile(sourceAbs, targetAbs) {
 
 function finalizeChecksums(snapshot) {
   log('Finalizing checksums after manual translation...')
-  const targetPath = TARGET_ROOT.replace(/^\//, process.platform === 'win32' ? '' : '')
+  const targetPath = TARGET_ROOT
   const checksums = {}
   walkContentDocs(targetPath, checksums)
 
   const checksumsFile = join(SNAPSHOT_DIR, 'checksums.json')
-  writeFileSync(checksumsFile, JSON.stringify(checksums, null, 2))
+  writeJson(checksumsFile, checksums)
 
   // Clear TRANSLATE_TODO if all items done
   if (existsSync(TODO_FILE)) {
     const todo = JSON.parse(readFileSync(TODO_FILE, 'utf8'))
     // Mark all as done since --complete means human finished translating
     todo.items = []
-    writeFileSync(TODO_FILE, JSON.stringify(todo, null, 2))
+    writeJson(TODO_FILE, todo)
   }
 
   snapshot.lastManualReviewDate = new Date().toISOString()
   snapshot.pendingTranslations = 0
-  writeFileSync(SNAPSHOT_FILE, JSON.stringify(snapshot, null, 2))
+  writeJson(SNAPSHOT_FILE, snapshot)
   log(`Checksums updated for ${Object.keys(checksums).length} files`)
   log(`Snapshot finalized.`)
 }

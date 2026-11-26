@@ -20,7 +20,7 @@ orca automations create \
   --json
 ```
 
-`--trigger` 接受 `hourly`、`daily`、`weekdays`、`weekly` 等预设值，以及 cron 表达式或 RRULE 字符串。当计划应遵循特定 IANA 时区而非运行时默认值时，使用 `--timezone <tz>`。
+`--trigger` 接受 `hourly`、`daily`、`weekdays`、`weekly` 等预设值，以及 cron 表达式或 RRULE 字符串。RRULE 字符串由 `FREQ=HOURLY|DAILY|WEEKLY`、`BYDAY`（仅 weekly）、`BYHOUR`（daily 和 weekly）和 `BYMINUTE` 构成。其他 RRULE 部分（例如 `INTERVAL` 或 `COUNT`）会被拒绝。当计划应遵循特定 IANA 时区而非运行时默认值时，使用 `--timezone <tz>`。
 
 ## 选择运行位置
 

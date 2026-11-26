@@ -69,7 +69,7 @@ orca orchestration send \
   --files-modified "src/app/settings/Billing.tsx"
 ```
 
-`worker_done` 需要 `--outcome succeeded|failed`。
+`worker_done` 需要 `--outcome succeeded|failed`。`failed` 只表示该 worker 没能完成（例如没有仓库访问权限）。即使结果不理想（例如测试发现了 bug），完成的工作仍算 `succeeded`；把问题列在正文里。
 
 检查 / 恢复：
 
@@ -102,12 +102,16 @@ orca orchestration approve --dispatch <dispatchId> --prompt <approvalId> --reaso
 
 ## 联邦 worker（可选）
 
+要在另一个项目或指定机器上新建工作树，先运行 `orca host list --json`（只有 `kind: environment` 的行是已配对的服务器；如果用户给出的名称匹配多种主机类型，例如一个 SSH 目标和一个服务器，要向用户确认），再把 `orca project setups --environment local --json` 与每个已配对服务器的 `orca project setups --environment <server-id> --json` 作比较。按 `projectId` 匹配，并选择应答机器上满足以下条件的行：`setupState: ready`、`repoId` 非空、`kind` 不是 `folder`、`hostId` 为 `local`。把它的 `repoId` 作为 `--repo id:<repoId>` 传入。`hostId` 不是 `local` 的行描述的是服务器背后的 SSH 目标，无法通过 `--on` 承载新工作树：如果那是唯一的 setup，或者被固定的机器没有可用的 setup，就不要启动它 —— 告诉用户它注册在哪里以及为什么不能用。在已有工作区中工作时，使用它确切的工作树选择器，不带 `--repo`。
+
+尊重用户对机器的选择。关于完整的选择顺序以及如何在 Task spec 中记录放置方式，运行 `orca skills get orchestration --reference references/placement-and-remote.md`。
+
 ```bash
 orca orchestration worker-start \
   --task <taskId> \
   --on windows \
   --worktree new-top-level \
-  --repo <exact_remote_repo_selector> \
+  --repo id:<repoId> \
   --name remote-worker \
   --agent codex \
   --setup run
@@ -130,7 +134,7 @@ orca orchestration dispatch --task <taskId> --to <workerHandle> --inject
 
 - 默认的 `check` 返回绑定 Run 最旧的未读邮件作为一次投递（FIFO）并标记为已处理。`--ack <deliveryId>` 从不标记它的旧 Orca 确认投递；单独使用时不读新邮件，加上 `--wait` 则等待并接收下一次投递。
 - `--peek` / `--all` 不消耗邮件也不返回 `deliveryId`，因此它们不会自行清空邮箱。`--all` 和 Run 的 `--peek` 最多显示 100 行。要清空，重复简单的 `check` 直到它打印 `No messages.`（在 `--json` 中直到 `messages` 为空）；在要求 `--ack <deliveryId>` 的旧 Orca 上，先确认每次投递，否则 `check` 会再次返回它。
-- 组地址：`@all`、`@idle`、`@claude`、`@codex`、`@opencode`、`@gemini`、`@droid`、`@grok`、`@cursor`、`@worktree:<id>` —— 从不用于 `worker_done`。
+- 组地址：`@all`、`@idle`、`@claude`、`@codex`、`@opencode`、`@droid`、`@grok`、`@cursor`、`@worktree:<id>` —— 从不用于 `worker_done`。
 - 除 `@worktree:<id>` 外的每个组意味着发送者自己 Run 的活动分派，投递到其分派邮箱（或嵌套协调者的子 Run 邮箱）。不在 Run 中的发送者会被拒绝；`--run` 必须匹配受众且从不授予成员身份。
 - Run 组排除其拥有者协调者。引发阻塞的 worker 发送到 `run:<id>`。`@worktree:<id>` 包括该工作空间中的协调者。
 - 引用 PowerShell 组地址：`--to "@all"`。
@@ -192,9 +196,17 @@ orca orchestration reset --all
 
 `reset` 影响运行时全局编排状态。在另一个协调者活动时不要运行它，除非那是预期的清理。
 
+## 当 worker 结束时
+
+- **已解决（Settled）** 意味着这次分派尝试（以及在 `worker_done` 时的任务）有了结果：`worker_done` 完成（`succeeded`）或失败（`failed`）都算。如果终端 worker 退出却没有上报，Orca 会让该分派失败（把任务退回 `ready`，或在熔断器触发时直接判失败），并给协调者发邮件。`exited` 的 `stopReason` 确认进程已退出。`lost` 的 `stopReason` 可能出现在面板关闭、无法确认退出或续接的重启恢复之后，或其他断连路径之后 —— 在发邮件或重试之前先用 `worker-show` 查看，因为原来的代理可能仍在运行。
+- **已结束（Ended）** 意味着会话处于休眠，而不是被销毁。已完成的 worker 可以在其代理休息时自动关闭，除非用 `--keep-open` 或 `worker-keep-open` 保持打开 —— 这不会改变任务的结果。记录会保留。在本地 Orca 以及通告了 `orchestration.remote-owned-workers.v1` 的已配对服务器上，`send --to dispatch:<id>` 可以复用符合条件的已打开代理、重新打开可恢复的会话，或启动后续任务；收据会说明实际发生了什么。只有旧的已配对服务器附件会拒绝 `send` 并返回 `dispatch_inactive`，遇到这种情况用 `worker-start --on <server>` 启动新工作。
+- **已销毁（Destroyed）** 需要证明进程已经消失。`worker-stop` 只在确认停止或退出后才解决尚未解决的 worker；否则它以 `stop_unknown` 和退出码 1 结束（再次操作前先用 `worker-show` 查看）。`worker-release` 为已解决的 worker 执行完成后的清理（并回收失败启动遗留的活跃终端）：`release_pending` 会在清点或重连后重试，而 `release_unknown` 以退出码 1 结束 —— 用 `worker-show` 查看，并用新的请求 ID（不带 `--retry-request`）重试。已解决 worker 的清扫只释放有证据证明已退出的那些。
+
+静默、超时或 `unverifiable` 的存活状态都不能证明进程已退出；已解决的任务仍可能持有活跃或无法确认的资源。`worker-abandon` 只是给该分派设置栅栏，不会杀死进程，也不会证明其退出。完整的状态术语表请运行 `orca skills get orchestration --reference references/worker-teardown.md`。
+
 ## 选择正确的命令
 
-使用 `orca orchestration send` 向另一个代理发送单向消息。对于普通邮件，聊天会收到完整消息及其发送者头（对一条聊天消息太大的消息会得到运行 `orca orchestration check` 的提示），Orca 从不将您的话输入到代理终端的输入框（它通过 `check` 读取邮件），收据表示邮件已存储，而非已读取。向已完成 worker 的 `dispatch:<id>` 发送消息可以改为启动后续任务，其正文作为任务发送给 worker；收据说明是哪个。对 shell、开发服务器和 REPL 使用 `orca terminal send`，从不向代理发送消息。
+使用 `orca orchestration send` 向另一个代理发送单向消息。对于普通邮件，聊天会收到完整消息及其发送者头（对一条聊天消息太大的消息会得到运行 `orca orchestration check` 的提示），Orca 从不将您的话输入到代理终端的输入框（它通过 `check` 读取邮件），收据表示邮件已存储，而非已读取。向已完成 worker 的 `dispatch:<id>` 发送消息可以改为在本地 Orca 或通告了 `orchestration.remote-owned-workers.v1` 的已配对服务器上启动后续任务，其正文作为任务发送给 worker；收据说明是哪个（分派的后续任务不要传 `--on`）。只有旧的已配对服务器附件会拒绝 `send` 并返回 `dispatch_inactive`；遇到这种拒绝，用 `worker-start --on <server>` 启动新工作。对 shell、开发服务器和 REPL 使用 `orca terminal send`，从不向代理发送消息。
 
 当 worker 必须报告 `worker_done`、通过协调者提问并被任务 ID 追踪时，使用 `orca orchestration worker-start`（或 `dispatch --inject`）。
 

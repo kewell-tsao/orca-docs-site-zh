@@ -60,7 +60,7 @@ import { Callout } from '@/components/docs/prose'
 
 ## 启动默认值
 
-Orca 以完全自治权限标志启动每个支持的代理 —— Claude 使用 `--dangerously-skip-permissions`，Codex 使用 `--dangerously-bypass-approvals-and-sandbox`，Gemini 使用 `--yolo`，其他选择器中的每个等效标志。目的是工作树本身就是沙箱：代理可以做它们的事情，而不会被每个工具的批准提示打断流程。
+Orca 以完全自治权限标志启动每个支持的代理 —— Claude 使用 `--dangerously-skip-permissions`，Codex 使用 `--dangerously-bypass-approvals-and-sandbox`，其他选择器中的每个等效标志。目的是工作树本身就是沙箱：代理可以做它们的事情，而不会被每个工具的批准提示打断流程。
 
 如果您希望代理有不同的默认值，打开 **设置 → 代理**，展开代理行，编辑其 **启动参数** —— Orca 记住覆盖并在每次后续启动时应用它。字段旁边的 **重置** 按钮可以恢复附带的标志。
 

@@ -19,7 +19,7 @@ Orca 仅在**以下所有条件**都满足时才让代理终端休眠：
 - 代理处于 **done** 状态 — 它已完成最后一个回合且不在等待输入。
 - 其终端标签在屏幕上不可见（活动标签、另一个分屏组中显示的标签，或 Activity 页面上显示的终端）。同一工作树中的其他标签仍然可以休眠。
 - 自代理完成以来它没有收到过击键。
-- 代理属于 [可恢复会话](/docs/agents/session-history) 之一：Claude、Codex、Gemini、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin 或 OMP。
+- 代理属于 [可恢复会话](/docs/agents/session-history) 之一：Claude、Codex、Antigravity、OpenCode、Pi、MiMo Code、Droid、Grok、Devin 或 OMP。
 - 空闲时间至少达到配置的空闲窗口（默认 30 分钟）。
 - 当前没有移动会话在驱动该终端。
 - 没有 [编排](/docs/cli/orchestration) Dispatch 仍未解决（`pending`、`dispatched` 或未知）。运行时确认的 `completed`、`failed` 或 `circuit_broken` 之后才允许休眠。

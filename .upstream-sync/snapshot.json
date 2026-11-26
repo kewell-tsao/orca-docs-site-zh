@@ -1,8 +1,11 @@
 {
-  "upstreamRepo": "W:\\github\\orca",
+  "upstreamRepo": "/home/kewell/workspace/github/orca",
   "upstreamSitePath": "docs/site",
-  "upstreamCommit": "ded9f25316d12c8d6b059f39473760bb5a844c0f",
-  "lastSyncDate": "2026-11-19T03:05:00Z",
+  "upstreamCommit": "ed149abb125c1c3a5c8d1a9bb94e325054eeb9d0",
+  "lastSyncDate": "2026-11-26T06:59:21.490Z",
   "syncType": "initial-migration",
-  "notes": "Initial full migration with Chinese translation. Code files and static assets copied verbatim; content/docs/** translated to Simplified Chinese. Checksums in checksums.json reflect post-translation state. Pnpm-workspace.yaml patchedDependencies removed (monorepo-specific); lockfile regenerated standalone."
+  "notes": "Initial full migration with Chinese translation. Code files and static assets copied verbatim; content/docs/** translated to Simplified Chinese. Checksums in checksums.json reflect post-translation state. Pnpm-workspace.yaml patchedDependencies removed (monorepo-specific); lockfile regenerated standalone.",
+  "lastAutoSyncDate": "2026-11-26T06:59:21.490Z",
+  "pendingTranslations": 0,
+  "lastManualReviewDate": "2026-11-26T07:08:06.940Z"
 }
